@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古月 · 平面招牌式商业门头 · 完整版AI提示词生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #2a3a4a;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #2a4a5a 0%, #3a4a5a 100%);
+        }
+
+        .generator-card {
+            max-width: 1600px;
+            width: 100%;
+            background: #f8faff;
+            border-radius: 60px;
+            box-shadow: 0 30px 60px rgba(100,120,140,0.3);
+            overflow: hidden;
+            border: 1px solid #b0c0d0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2a5a7a 0%, #3a6a8a 100%);
+            padding: 28px 40px;
+            color: white;
+            border-bottom: 4px solid #ffb85b;
+            text-shadow: 2px 2px 0 #1a3a5a;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 20px;
+            color: #c0d8ff;
+            font-weight: 300;
+            border-left: 4px solid #ffb85b;
+            padding-left: 20px;
+        }
+
+        .main {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .input-section {
+            flex: 1.2;
+            min-width: 420px;
+            background: white;
+            padding: 40px 35px;
+            border-right: 2px dashed #b0c8e0;
+        }
+
+        .input-section h2 {
+            font-size: 30px;
+            font-weight: 500;
+            color: #2a5a7a;
+            margin-bottom: 25px;
+            border-bottom: 4px dotted #ffb85b;
+            padding-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 18px;
+            font-weight: 600;
+            color: #3a5a7a;
+            margin-bottom: 6px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            background: #f5f9ff;
+            border: 3px solid #b0c8e0;
+            border-radius: 40px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #ffb85b;
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(255,184,91,0.2);
+        }
+
+        .input-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #2a5a7a 0%, #3a6a8a 100%);
+            border: none;
+            width: 100%;
+            padding: 18px;
+            font-size: 24px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 2px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 6px solid #ffb85b;
+            margin-top: 20px;
+            text-shadow: 2px 2px 0 #1a3a5a;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(255,184,91,0.2);
+        }
+
+        .output-section {
+            flex: 2;
+            background: #f8faff;
+            padding: 40px 35px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .output-header h2 {
+            font-size: 30px;
+            font-weight: 500;
+            color: #2a5a7a;
+        }
+
+        .badge {
+            background: #ffb85b;
+            color: #2a5a7a;
+            padding: 6px 22px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border: 2px solid #b0c8e0;
+        }
+
+        .prompts-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .prompt-item {
+            background: white;
+            border: 3px solid #b0c8e0;
+            border-radius: 40px;
+            padding: 22px 25px;
+            transition: 0.2s;
+            position: relative;
+            box-shadow: 0 6px 0 #b0c8e0;
+        }
+
+        .prompt-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #ffb85b;
+            border-color: #ffb85b;
+        }
+
+        .prompt-number {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffb85b;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            background: #1a3a5a;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 40px;
+            border: 2px solid #b0c8e0;
+        }
+
+        .prompt-text {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #1a3a5a;
+            margin-bottom: 12px;
+            padding-right: 90px;
+        }
+
+        .copy-btn {
+            background: #1a3a5a;
+            color: #ffb85b;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid #b0c8e0;
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+        }
+
+        .copy-btn:hover {
+            background: #ffb85b;
+            color: #1a3a5a;
+            border-color: #ffb85b;
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            font-size: 16px;
+            color: #ffb85b;
+            text-align: right;
+            border-top: 2px dashed #b0c8e0;
+            padding-top: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="generator-card">
+        <div class="header">
+            <h1>🪧 古月 · 平面招牌式商业门头 · 专业版 🪧</h1>
+            <p>白天正立面 · 平整简洁 · 信息直观 · 8K商业写实 · 100%可施工落地 · 20组设计不重复</p>
+        </div>
+
+        <div class="main">
+            <div class="input-section">
+                <h2>🎨 输入平面招牌门头设计需求</h2>
+                
+                <div class="input-group">
+                    <label>🏪 行业类型</label>
+                    <input type="text" id="industry" value="餐饮店" placeholder="例：餐饮店 / 便利店 / 药店 / 服装店">
+                </div>
+
+                <div class="input-group">
+                    <label>🏷️ 品牌店名 (可选)</label>
+                    <input type="text" id="brand" value="香满园" placeholder="例：香满园">
+                </div>
+
+                <div class="input-group">
+                    <label>📋 主营品类 (可选)</label>
+                    <input type="text" id="category" value="家常菜" placeholder="例：家常菜">
+                </div>
+
+                <div class="input-group">
+                    <label>💬 简洁标语 (可选)</label>
+                    <input type="text" id="slogan" value="好吃不贵" placeholder="例：好吃不贵">
+                </div>
+
+                <div class="input-group">
+                    <label>🔧 其他具体需求 (可选)</label>
+                    <textarea id="extra" rows="2" placeholder="例：红色底板、白色发光字、简洁大方"></textarea>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">⚡ 生成 20 组平面招牌门头提示词 ⚡</button>
+            </div>
+
+            <div class="output-section" id="outputSection">
+                <div class="output-header">
+                    <h2>🎯 20组正立面平面招牌门头</h2>
+                    <span class="badge" id="countDisplay">0 / 20</span>
+                </div>
+                <div class="prompts-grid" id="promptsList">
+                    <div class="prompt-item" style="background: #f0f5ff; text-align: center; padding: 40px;">
+                        <div class="prompt-number">🪧 点击生成</div>
+                        <div class="prompt-text" style="color: #6f8a9f;">将显示20组平面招牌式门头AI提示词</div>
+                    </div>
+                </div>
+                <div class="footer-note">
+                    ⚡ 每组均为完整描述 · 白天正立面 · 8K写实 · 可直接复制用于即梦AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const industryInput = document.getElementById('industry');
+            const brandInput = document.getElementById('brand');
+            const categoryInput = document.getElementById('category');
+            const sloganInput = document.getElementById('slogan');
+            const extraInput = document.getElementById('extra');
+            const generateBtn = document.getElementById('generateBtn');
+            const promptsListDiv = document.getElementById('promptsList');
+            const countDisplay = document.getElementById('countDisplay');
+
+            function setLoading() {
+                promptsListDiv.innerHTML = `<div class="prompt-item" style="background: #f0f5ff; text-align: center; padding: 40px;"><div class="prompt-number">🪧 ⏳</div><div class="prompt-text" style="color: #6f8a9f;">正在生成20组平面招牌门头提示词...</div></div>`;
+                countDisplay.innerText = '0 / 20';
+            }
+
+            function setupCopyButtons() {
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const promptText = this.getAttribute('data-prompt');
+                        navigator.clipboard.writeText(promptText).then(() => {
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '✓ 已复制';
+                            this.classList.add('copied');
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }).catch(() => alert('复制失败'));
+                    });
+                });
+            }
+
+            function generatePrompts(industry, brand, category, slogan, extra) {
+                const prompts = [];
+                
+                // 品牌名备选
+                const brandFallback = brand.trim() || (() => {
+                    const map = {
+                        '餐饮店': '香满园',
+                        '便利店': '便利购',
+                        '药店': '康健',
+                        '服装店': '衣品天成'
+                    };
+                    return map[industry] || '优选';
+                })();
+                
+                // 主营品类备选
+                const categoryFallback = category.trim() || (() => {
+                    const map = {
+                        '餐饮店': '家常菜',
+                        '便利店': '24h便利店',
+                        '药店': '24h药店',
+                        '服装店': '潮流女装'
+                    };
+                    return map[industry] || '品质生活';
+                })();
+                
+                // 简洁标语备选
+                const sloganFallback = slogan.trim() || (() => {
+                    const list = ['好吃不贵', '就在身边', '品质之选', '欢迎光临', '新品上市', '限时优惠', '会员尊享', '天天新鲜', '价格实惠', '值得信赖'];
+                    return list[Math.floor(Math.random() * list.length)];
+                })();
+
+                // 底板材质组合
+                const baseMaterials = [
+                    '红色铝塑板', '白色铝塑板', '蓝色铝塑板', '黄色铝塑板', '绿色铝塑板',
+                    '橙色铝塑板', '灰色铝塑板', '米白色铝塑板', '深灰色铝塑板', '香槟色铝塑板',
+                    '红色烤漆板', '白色烤漆板', '蓝色烤漆板', '黄色烤漆板', '绿色烤漆板',
+                    '橙色烤漆板', '灰色烤漆板', '米白色烤漆板', '深灰色烤漆板', '香槟色烤漆板'
+                ];
+
+                // 发光字类型
+                const lightTypes = [
+                    '亚克力正面发光字', '不锈钢精工发光字', '亚克力发光字', '不锈钢发光字', '迷你发光字',
+                    '树脂发光字', '精工发光字', '亚克力背光字', '不锈钢背光字', '正面发光字'
+                ];
+
+                for (let i = 0; i < 20; i++) {
+                    const baseMaterial = baseMaterials[i % baseMaterials.length];
+                    const lightType = lightTypes[i % lightTypes.length];
+                    
+                    // 根据extra调整描述
+                    let extraDesc = '';
+                    if (extra) {
+                        extraDesc = `，${extra}风格`;
+                    }
+                    
+                    const prompt = `白天自然光下，某${industry}门头正立面完整展示，正面平视视角，无透视畸变无遮挡。门头为平面招牌式风格，采用${baseMaterial}为底板，平整简洁，${lightType}安装${extraDesc}。品牌店名“${brandFallback}”搭配主营品类“${categoryFallback}”及简洁标语“${sloganFallback}”，清晰易读字体。日间清晰正面光、发光字高亮。8K高清商业写实效果图，细节丰富色彩自然，可直接施工参考。门头效果图正面完全展示。`;
+                    
+                    prompts.push(prompt);
+                }
+                
+                return prompts;
+            }
+
+            function renderPrompts(prompts) {
+                if (!prompts || prompts.length === 0) {
+                    promptsListDiv.innerHTML = `<div class="prompt-item" style="background: #f0f5ff; text-align: center; padding: 40px;"><div class="prompt-number">🪧 ⚠️</div><div class="prompt-text" style="color: #6f8a9f;">生成失败，请重试</div></div>`;
+                    countDisplay.innerText = '0 / 20';
+                    return;
+                }
+
+                let html = '';
+                prompts.forEach((prompt, idx) => {
+                    const escapedPrompt = prompt.replace(/"/g, '&quot;');
+                    html += `
+                        <div class="prompt-item">
+                            <div class="prompt-number">🪧 第 ${idx+1} 组 · 正立面平面招牌门头</div>
+                            <div class="prompt-text">${prompt}</div>
+                            <button class="copy-btn" data-prompt="${escapedPrompt}">📋 复制</button>
+                        </div>
+                    `;
+                });
+                
+                promptsListDiv.innerHTML = html;
+                countDisplay.innerText = `${prompts.length} / 20`;
+                setupCopyButtons();
+            }
+
+            function handleGenerate() {
+                const industry = industryInput.value.trim();
+                const brand = brandInput.value.trim();
+                const category = categoryInput.value.trim();
+                const slogan = sloganInput.value.trim();
+                const extra = extraInput.value.trim();
+                
+                if (!industry) {
+                    alert('请输入行业类型');
+                    return;
+                }
+                
+                setLoading();
+                setTimeout(() => {
+                    try {
+                        const prompts = generatePrompts(industry, brand, category, slogan, extra);
+                        renderPrompts(prompts);
+                    } catch (e) {
+                        console.error(e);
+                        promptsListDiv.innerHTML = `<div class="prompt-item" style="background: #f0f5ff; text-align: center; padding: 40px;"><div class="prompt-number">🪧 ❌</div><div class="prompt-text" style="color: #6f8a9f;">生成出错</div></div>`;
+                        countDisplay.innerText = '0 / 20';
+                    }
+                }, 150);
+            }
+
+            generateBtn.addEventListener('click', handleGenerate);
+            
+            // 默认示例
+            window.addEventListener('load', () => {
+                industryInput.value = '餐饮店';
+                brandInput.value = '香满园';
+                categoryInput.value = '家常菜';
+                sloganInput.value = '好吃不贵';
+                extraInput.value = '红色底板、白色发光字、简洁大方';
+                setTimeout(handleGenerate, 200);
+            });
+        })();
+    </script>
+</body>
+</html>
